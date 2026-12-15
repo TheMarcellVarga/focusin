@@ -10,12 +10,12 @@ This document defines the runtime state machine, storage keys, restoration rules
                     interval elapsed
 idle --start------> focusing ----------------> breakDue
  |                     |                         |
- | reset now           | take break              | start
+ | Take Break          | Take Break              | Start Break
  v                     v                         v
 breaking <----------------------------------- breaking
    |  \
    |   \ skip
-   | done/expiry
+   | Finish Break / expiry
    v
 focusing
 ```

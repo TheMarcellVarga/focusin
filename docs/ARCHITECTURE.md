@@ -43,7 +43,7 @@ FocusinStore ----------> LaunchAtLoginController
 - Main-actor application coordinator and single mutable domain-state owner.
 - Loads persistence and catalog data at startup.
 - Drives state transitions, recommendations, history, and reminders.
-- Derives status copy and timer presentation.
+- Derives the popover readout and orbital position from remaining seconds. Focus minutes in the menu bar round up. Both countdowns refresh on the existing one-second ticker without persisting ticks.
 - Restores expired focus and break states after relaunch.
 
 ### `RecommendationEngine`

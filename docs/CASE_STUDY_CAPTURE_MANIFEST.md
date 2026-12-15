@@ -23,7 +23,7 @@ Complete this section once, then use the same candidate for every final asset.
 | `01-ready-recommendation.png` | Ready with state/time selection | Immediate value, one recommendation, native menu bar context | Pending signed candidate |
 | `02-focus-running.png` | Active focus interval | Persisted focus status and available early break | Pending signed candidate |
 | `03-break-due.png` | Break due | Clear state change and one primary action | Pending signed candidate |
-| `04-break-active.png` | Active recommendation | Instruction, stable progress, Done and Skip | Pending signed candidate |
+| `04-break-active.png` | Active recommendation | Instruction, countdown, Finish Break and Skip | Pending signed candidate |
 | `05-reminder-settings.png` | Reminder/quiet-hour Settings | User control, native settings, notification independence | Pending signed candidate |
 | `06-recovery-state.png` | Permission or catalog recovery | Actionable recovery without blocking the local loop | Pending signed candidate |
 

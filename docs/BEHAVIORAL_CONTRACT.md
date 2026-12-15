@@ -80,8 +80,8 @@ Permission prompts must not repeat after denial. Platform status is refreshed on
 ## Settings And Invalid Data
 
 - Work interval changes retain the focusing `startedAt`; they do not silently restart focus.
-- Break duration changes do not alter an already active break deadline. State/duration selectors are disabled during a break.
-- In break-due with an unavailable catalog or no eligible activity, `Start Focus` replaces the unavailable shuffle action so the user can resume focus.
+- Break duration changes do not alter an already active break deadline. A read-only state and duration summary replaces both selectors until the break ends.
+- When no activity is available, keep the recovery action and omit break and shuffle controls. Make `Start Focus` the default action when idle or due, and `Reset` the default while focusing.
 - Invalid settings JSON resets settings only. Unknown selected state/duration values use documented defaults.
 - Invalid runtime JSON becomes idle. Invalid or wrong-date history becomes empty current-day history.
 - Hard recommendation preferences never relax, including during recovery.

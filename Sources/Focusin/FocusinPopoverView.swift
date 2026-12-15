@@ -1,3 +1,9 @@
+// THESIS: One check-in leads directly to a practical break.
+// OWN-WORLD: A midnight chart, coral orbital mark, five expressive moons and a quiet reading surface.
+// STORY: Check the timer, pick a feeling and duration, then give the instruction the whole stage.
+// FIRST VIEWPORT: Left-aligned time beside a planet, choices, one suggestion, a wide primary action.
+// FORM: Planetarium, direction 7, seed 65213eb8.
+// FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
 import AppKit
 import SwiftUI
 
@@ -5,346 +11,301 @@ struct FocusinPopoverView: View {
     @EnvironmentObject private var store: FocusinStore
     @Environment(\.openSettings) private var openSettings
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            header
-
-            statusPanel
-
-            VStack(alignment: .leading, spacing: 12) {
-                SegmentedPickerSection(title: "How do you feel?", selection: $store.selectedState) {
-                    ForEach(FocusState.allCases) { state in
-                        Text(state.label).tag(state)
-                    }
+        VStack(spacing: 0) {
+            TimerHeader()
+            VStack(alignment: .leading, spacing: 14) {
+                if !store.isBreaking {
+                    BreakChoices()
+                    Divider()
                 }
-
-                SegmentedPickerSection(title: "Duration", selection: $store.selectedDuration) {
-                    ForEach(BreakDuration.allCases) { duration in
-                        Text(duration.label).tag(duration)
+                suggestion
+                actions
+                HStack {
+                    SettingsLink {
+                        Label("Settings", systemImage: "gearshape")
                     }
+                    .keyboardShortcut(",", modifiers: .command)
+                    Spacer()
+                    Button("Quit") { NSApplication.shared.terminate(nil) }
+                        .keyboardShortcut("q", modifiers: .command)
                 }
+                .font(.callout)
+                .buttonStyle(.plain)
+                .foregroundStyle(secondary)
             }
-            .disabled(store.isBreaking)
-            .help(store.isBreaking ? "Finish or skip this break to change your next suggestion." : "Choose your next break")
-
-            if store.isBreaking {
-                Text("Finish or skip to choose your next break.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
-            activityPanel
-
-            footer
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
         }
-        .padding(16)
         .frame(width: dynamicTypeSize.isAccessibilitySize ? 480 : 384)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(scheme == .dark ? Color(red: 0.079, green: 0.116, blue: 0.18) : Color(nsColor: .controlBackgroundColor))
     }
 
-    private var header: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "figure.mind.and.body")
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 30, height: 30)
-                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-                .accessibilityHidden(true)
-
-            Text("Focusin")
-                .font(.headline)
-
-            Spacer()
-        }
-        .padding(.bottom, 2)
-    }
-
-    private var statusPanel: some View {
-        HStack(spacing: 12) {
-            Image(systemName: store.menuBarSystemImage)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(statusColor)
-                .frame(width: 34, height: 34)
-                .background(statusColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(store.runtimeStateTitle)
-                    .font(.callout.weight(.semibold))
-                if store.isFocusing {
-                    Text(store.focusStatusText)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .monospacedDigit()
-                }
-            }
-
-            Spacer(minLength: 10)
-
-            if store.isBreaking {
-                Text(store.breakCountdownText)
-                    .font(.system(.title3, design: .rounded).weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .monospacedDigit()
-                    .accessibilityLabel("Time remaining: \(store.breakCountdownText)")
-            }
-        }
-        .padding(.vertical, 4)
+    private var secondary: Color {
+        if contrast == .increased { return .primary }
+        return scheme == .dark ? Color(red: 0.71, green: 0.77, blue: 0.86) : Color(red: 0.31, green: 0.36, blue: 0.45)
     }
 
     @ViewBuilder
-    private var activityPanel: some View {
+    private var suggestion: some View {
         if let message = store.libraryErrorMessage {
-            StateMessage(
-                systemImage: "exclamationmark.triangle",
-                title: "Activity library unavailable",
-                message: message,
-                tint: .orange,
-                actionTitle: "Try Again",
-                action: store.reloadActivities
-            )
+            StateMessage(symbol: "exclamationmark.triangle", title: "Activity library unavailable",
+                         message: message, actionTitle: "Try Again", action: store.reloadActivities)
         } else if let activity = store.currentActivity {
-            VStack(alignment: .leading, spacing: 12) {
-                Label(activity.category.displayName, systemImage: activity.category.systemImage)
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(activity.title)
+                    .font(.system(store.isBreaking ? .title : .title2, design: .rounded, weight: .bold))
+                    .accessibilityAddTraits(.isHeader)
+                Text(activity.instruction)
+                    .font(store.isBreaking ? .title3 : .body)
+                    .lineSpacing(store.isBreaking ? 4 : 2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: store.isBreaking ? 48 : 36, alignment: .topLeading)
 
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(activity.title)
-                        .font(.title3.weight(.semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(activity.instruction)
-                        .font(.callout)
-                        .foregroundStyle(.primary)
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Label(activity.category.displayName, systemImage: activity.category.systemImage)
+                        .foregroundStyle(secondary)
+                    Spacer()
+                    if store.isBreaking {
+                        Label("\(store.selectedState.label) · \(store.selectedDuration.label)", systemImage: "lock")
+                            .foregroundStyle(secondary)
+                            .help("Finish or skip to choose your next break.")
+                            .accessibilityHint("Finish or skip to choose your next break.")
+                    } else {
+                        Button(action: store.anotherActivity) {
+                            Label("Another", systemImage: "shuffle")
+                                .frame(minHeight: 24)
+                        }
+                        .buttonStyle(.plain)
+                        .help("Show another activity")
+                        .accessibilityLabel("Show another activity")
+                        .accessibilityHint("Marks this suggestion as seen and requests another match")
+                    }
                 }
-
+                .font(.callout.weight(.medium))
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .focusinPanel(cornerRadius: 14)
         } else {
-            StateMessage(
-                systemImage: "sparkle.magnifyingglass",
-                title: "No matching activity",
-                message: "Adjust your break preferences to see more options.",
-                tint: .secondary,
-                actionTitle: "Open Break Preferences"
-            ) {
+            StateMessage(symbol: "magnifyingglass", title: "No matching activity",
+                         message: "Adjust your break preferences to see more options.",
+                         actionTitle: "Open Break Preferences") {
                 store.presentBreakPreferences()
                 openSettings()
             }
         }
     }
 
-    private var footer: some View {
-        VStack(spacing: 12) {
-            actionRow
-
-            HStack {
-                SettingsLink {
-                    Label("Settings", systemImage: "slider.horizontal.3")
-                }
-                .buttonStyle(.link)
-
-                Spacer()
-
-                Button("Quit") {
-                    NSApplication.shared.terminate(nil)
-                }
-                .buttonStyle(.link)
-                .foregroundStyle(.secondary)
-            }
-            .font(.caption)
-        }
-    }
-
-    @ViewBuilder
-    private var actionRow: some View {
-        HStack(spacing: 8) {
+    private var actions: some View {
+        HStack(spacing: 10) {
             switch store.runtimeState {
             case .idle:
-                Button {
-                    store.startFocusTimer()
-                } label: {
-                    Label("Start Focus", systemImage: "timer")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
-
-                Button {
-                    store.startBreak()
-                } label: {
-                    Label("Take Break", systemImage: "play.fill")
-                }
-                .buttonStyle(.bordered)
-                .disabled(!store.canShowRecommendation)
-
-            case .focusing:
-                Button {
-                    store.startBreak()
-                } label: {
-                    Label("Take Break", systemImage: "play.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
-                .disabled(!store.canShowRecommendation)
-
-                Button {
-                    store.startFocusTimer()
-                } label: {
-                    Label("Reset", systemImage: "arrow.clockwise")
-                }
-                .buttonStyle(.bordered)
-
-            case .breakDue:
-                Button {
-                    store.startBreak()
-                } label: {
-                    Label("Start Break", systemImage: "play.fill")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
-                .disabled(!store.canShowRecommendation)
-
+                primary("Start Focus", "timer", action: store.startFocusTimer)
                 if store.canShowRecommendation {
-                    Button {
-                        store.anotherActivity()
-                    } label: {
-                        Label("Another", systemImage: "shuffle")
-                    }
-                    .buttonStyle(.bordered)
+                    secondaryButton("Take Break", "play.fill", action: store.startBreak)
+                }
+            case .focusing:
+                if store.canShowRecommendation {
+                    primary("Take Break", "play.fill", action: store.startBreak)
+                    secondaryButton("Reset", "arrow.clockwise", action: store.startFocusTimer)
+                        .help("Restart the focus timer")
                 } else {
-                    Button("Start Focus") {
-                        store.startFocusTimer()
-                    }
-                    .buttonStyle(.bordered)
+                    primary("Reset", "arrow.clockwise", action: store.startFocusTimer)
                 }
-
+            case .breakDue:
+                if store.canShowRecommendation {
+                    primary("Start Break", "play.fill", action: store.startBreak)
+                } else {
+                    primary("Start Focus", "timer", action: store.startFocusTimer)
+                }
             case .breaking:
-                Button {
-                    store.completeBreak()
-                } label: {
-                    Label("Finish Break", systemImage: "checkmark")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.defaultAction)
-                .disabled(!store.canShowRecommendation)
-
-                Button {
-                    store.skipActivity()
-                } label: {
-                    Label("Skip", systemImage: "forward.end")
-                }
-                .buttonStyle(.bordered)
-                .disabled(!store.canShowRecommendation)
-            }
-
-            if !store.isBreaking && !store.isBreakDue {
-                Button {
-                    store.anotherActivity()
-                } label: {
-                    Image(systemName: "shuffle")
-                }
-                .buttonStyle(.bordered)
-                .disabled(!store.canShowRecommendation)
-                .help("Show another activity")
-                .accessibilityLabel("Show another activity")
-                .accessibilityHint("Marks this suggestion as seen and shows a different match")
+                primary("Finish Break", "checkmark", action: store.completeBreak)
+                secondaryButton("Skip", "forward.end.fill", action: store.skipActivity)
             }
         }
-        .controlSize(.large)
     }
 
-    private var statusColor: Color {
-        if store.isBreakDue {
-            return .orange
+    private func primary(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol).frame(maxWidth: .infinity)
         }
+        .buttonStyle(SessionButtonStyle(primary: true))
+        .keyboardShortcut(.defaultAction)
+    }
 
-        if store.isBreaking {
-            return .green
+    private func secondaryButton(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
         }
-
-        return .accentColor
+        .buttonStyle(SessionButtonStyle(primary: false))
     }
 }
 
-private struct SegmentedPickerSection<Selection: Hashable, Content: View>: View {
-    let title: String
-    @Binding var selection: Selection
-    @ViewBuilder let content: Content
+private struct TimerHeader: View {
+    @EnvironmentObject private var store: FocusinStore
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var phase: OrbitArt.Phase {
+        switch store.runtimeState {
+        case .idle: .ready
+        case .focusing: .focus
+        case .breakDue: .due
+        case .breaking: .rest
+        }
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-            Picker(title, selection: $selection) {
-                content
+        let timer = store.timerReadout
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 7) {
+                FocusinMark().frame(width: 18, height: 18)
+                Text("Focusin").font(.system(.headline, design: .rounded, weight: .bold))
             }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .accessibilityLabel(title)
-            .controlSize(.regular)
+            .padding(.bottom, 7)
+
+            VStack(alignment: .leading, spacing: 1) {
+                if let timer {
+                    Text(timer.digits)
+                        .font(.system(size: typeSize.isAccessibilitySize ? 55 : 46, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .contentTransition(.numericText(countsDown: true))
+                        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: timer.seconds)
+                } else {
+                    Text("Break due")
+                        .font(.system(size: typeSize.isAccessibilitySize ? 40 : 33, weight: .bold, design: .rounded))
+                        .frame(minHeight: 55)
+                }
+                Label(store.isBreakDue ? "Time to reset" : store.runtimeStateTitle, systemImage: store.menuBarSystemImage)
+                    .font(.body.weight(.medium))
+                    .foregroundStyle(Color(red: 0.79, green: 0.85, blue: 0.96))
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(store.runtimeStateTitle)
+            .accessibilityValue(timer?.spokenTime ?? "")
         }
+        .foregroundStyle(.white)
+        .padding(.leading, 20)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 158 : 136, alignment: .leading)
+        .background(alignment: .trailing) {
+            OrbitArt(phase: phase, elapsed: timer?.elapsedFraction ?? 1)
+                .frame(width: typeSize.isAccessibilitySize ? 254 : 216)
+        }
+        .background(Color.midnight)
+    }
+}
+
+private struct BreakChoices: View {
+    @EnvironmentObject private var store: FocusinStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @SwiftUI.FocusState private var focusedMood: FocusState?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("How do you feel?")
+                .font(.headline)
+            HStack(spacing: 2) {
+                ForEach(FocusState.allCases) { mood in
+                    let chosen = mood == store.selectedState
+                    Button {
+                        if !chosen { store.selectedState = mood }
+                    } label: {
+                        VStack(spacing: 4) {
+                            MoodFace(state: mood, selected: chosen)
+                                .frame(width: 32, height: 32)
+                                .scaleEffect(chosen ? 1.1 : 1)
+                            Text(mood.label)
+                                .font(.callout.weight(chosen ? .bold : .regular))
+                                .underline(chosen)
+                        }
+                        .padding(.vertical, 5)
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(MoodButtonStyle())
+                    .focused($focusedMood, equals: mood)
+                    .accessibilityLabel(mood.label)
+                    .accessibilityAddTraits(chosen ? .isSelected : [])
+                    .onMoveCommand { direction in
+                        let moods = FocusState.allCases
+                        guard let index = moods.firstIndex(of: mood), direction == .left || direction == .right else { return }
+                        let next = moods[(index + (direction == .right ? 1 : -1) + moods.count) % moods.count]
+                        focusedMood = next
+                        store.selectedState = next
+                    }
+                }
+            }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: store.selectedState)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("How do you feel?")
+
+            HStack(spacing: 16) {
+                Text("Break length").font(.headline)
+                Spacer(minLength: 0)
+                Picker("Break length", selection: $store.selectedDuration) {
+                    ForEach(BreakDuration.allCases) { duration in
+                        Text(duration.label).tag(duration)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .accessibilityLabel("Break length")
+            }
+            .padding(.vertical, 2)
+        }
+    }
+}
+
+// Use the property wrapper with both Xcode and standalone command line toolchains.
+private typealias HoverState = SwiftUI.State<Bool>
+
+private struct MoodButtonStyle: ButtonStyle {
+    @HoverState private var hovering = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(.primary.opacity(configuration.isPressed ? 0.12 : hovering ? 0.06 : 0),
+                        in: RoundedRectangle(cornerRadius: 10))
+            .onHover { hovering = $0 }
+    }
+}
+
+private struct SessionButtonStyle: ButtonStyle {
+    let primary: Bool
+    @HoverState private var hovering = false
+    @Environment(\.colorSchemeContrast) private var contrast
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 11, style: .continuous)
+        configuration.label
+            .font(.body.weight(.semibold))
+            .padding(.horizontal, 16)
+            .frame(minHeight: 38)
+            .foregroundStyle(primary ? Color.midnight : Color.primary)
+            .background(primary ? Color.coral : Color.primary.opacity(0.08), in: shape)
+            .overlay(shape.fill(Color.primary.opacity(configuration.isPressed ? 0.16 : hovering ? 0.06 : 0)))
+            .overlay(shape.strokeBorder(Color.primary, lineWidth: contrast == .increased ? 1 : 0))
+            .contentShape(shape)
+            .onHover { hovering = $0 }
     }
 }
 
 private struct StateMessage: View {
-    let systemImage: String
+    let symbol: String
     let title: String
     let message: String
-    let tint: Color
-    var actionTitle: String?
-    var action: (() -> Void)?
+    let actionTitle: String
+    let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(tint)
-                    .frame(width: 32, height: 32)
-                    .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.callout.weight(.semibold))
-                    Text(message)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
-            if let actionTitle, let action {
-                Button(actionTitle, action: action)
-                    .controlSize(.small)
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            Label(title, systemImage: symbol).font(.headline)
+            Text(message).fixedSize(horizontal: false, vertical: true)
+            Button(actionTitle, action: action)
         }
-        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .focusinPanel(cornerRadius: 14)
-    }
-}
-
-private extension View {
-    func focusinPanel(cornerRadius: CGFloat) -> some View {
-        background(
-            Color(nsColor: .controlBackgroundColor),
-            in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .strokeBorder(.separator.opacity(0.32), lineWidth: 0.5)
-        }
     }
 }
 

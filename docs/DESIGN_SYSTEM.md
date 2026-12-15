@@ -1,81 +1,19 @@
-# Design System
+# Native interface guidelines
 
-## Design Direction
+See [DESIGN.md](../DESIGN.md) for the visual language and [Orbit UI QA](ORBIT_UI_QA.md) for the development evidence. Keep the menu bar utility compact, readable, and usable with notifications denied.
 
-Focusin should feel like a quiet macOS utility: immediate, compact, native, and trustworthy. It should not resemble a dashboard, meditation content platform, or gamified habit tracker.
+## Popover
 
-## Principles
+- The popover is 384 points wide, expanding to 480 at accessibility text sizes. Use 20 points of horizontal inset below the full-width timer.
+- Show a single countdown and a state label with a system symbol. Ready displays the configured interval. Break due replaces the digits with a prompt. Keep the orbital graphic decorative and hide it from accessibility.
+- Pair each check-in face with text. Indicate selection through type weight, underline, color and the accessibility selected trait. Support keyboard focus and left/right navigation. Keep the duration picker native.
+- Lead with the activity title and instruction. Follow with the category and Another. During a break, replace both selectors and Another with a locked summary, and increase the instruction size.
+- Use a single prominent action with Return as its shortcut. Preserve secondary actions and keep Settings and Quit in the footer. Give unavailable states a recovery action and a usable timer action.
+- Keep functional surfaces opaque. Reduce Motion fixes the satellite in place and disables animated number and selection changes. Increased contrast adds outlines to choices and actions.
 
-- State before decoration: the current lifecycle and next action dominate.
-- One-decision interactions: ask only for state and available time.
-- Native familiarity: use standard controls, materials, typography, and Settings structure.
-- Calm without vagueness: copy is brief but operational.
-- Accessible by construction: semantics, focus order, contrast, and non-color indicators ship with features.
+## Settings
 
-## Layout
-
-### Popover
-
-- Baseline width: 384 points; expand to 480 points at accessibility text sizes so native labels are not compressed away.
-- Outer padding: 16 points.
-- Major vertical gap: 14 points.
-- Panel padding: 12–14 points.
-- Corner radii: 12–14 points for cards and 7–8 points for icon tiles.
-- Primary content order: identity -> compact runtime status -> input selectors -> activity -> actions. Only the activity/error uses a panel; status and selectors sit directly on the window background.
-
-The popover may grow vertically for accessibility text sizes but should avoid horizontal scrolling and clipped primary actions.
-
-### Settings
-
-- Baseline window: 540 x 500 points.
-- Accessibility text window: 840 x 560 points so all tab labels and form rows remain visible.
-- Use a native tab view and grouped forms.
-- Group settings by reminder, activities, and system. Beta feedback stays in the written beta packet, outside the product UI.
-- Reveal custom interval controls only when relevant.
-- Disable rather than hide quiet-hour endpoints when suppression is off, preserving discoverability.
-
-## Typography
-
-- App name: `.headline`.
-- Activity title: `.title3.weight(.semibold)`.
-- Runtime title and primary body: `.callout`.
-- Metadata/help: `.caption` or `.caption2` with sufficient contrast.
-- Countdowns: rounded or title style with monospaced digits.
-
-Do not hard-code font sizes for body copy when semantic styles can preserve accessibility behavior.
-
-## Color And Material
-
-- Use system window background and semantic primary/secondary foreground styles.
-- Use accent color for neutral focus state, orange for break due, and green for active break.
-- Always pair status color with an icon and label.
-- Popover panels use opaque semantic `controlBackgroundColor` surfaces so unrelated desktop color cannot bleed through in light or dark appearance.
-- Reserve translucency for system-owned window chrome; product surfaces do not use gradients or decorative material washes.
-- Borders use semantic separators at low opacity.
-- Verify increased-contrast and reduce-transparency settings.
-- Verify that dark appearance remains tonally uniform when the desktop behind the popover contains bright or saturated content.
-
-## Components
-
-### Status panel
-
-Contains a semantic icon and state title, focus time remaining when focusing, and one break countdown when active. It is the visual source of truth for lifecycle state. Explanatory lifecycle prose and duplicate header status are omitted.
-
-### Segmented selection
-
-State and duration selectors use segmented pickers. Both are disabled during a break, with a short explanation; finish or skip unlocks them. Each segment needs an accessible label and must remain usable through keyboard navigation.
-
-### Activity card
-
-Shows category, title, and instruction. Instructions remain readable without truncation. Office-safe filtering remains in Settings. Progress and end-time duplicates are omitted; the status area owns the countdown.
-
-### Action row
-
-Exactly one visually primary action per runtime state. Settings appears only in the footer; restarting focus appears only in the focusing action row. Secondary actions may reset, shuffle, or skip. Default keyboard action must match the visible primary action.
-
-### State message
-
-Error and empty states use icon, title, and resolution-oriented message. They cannot rely on a tooltip or console output.
+Use a native tab view and grouped forms, 540 × 560 points or 840 × 620 at accessibility sizes. Keep each form scrollable. Reveal custom minutes only for Custom. Keep quiet hours endpoints visible and disabled when suppression is off. Preview the current menu bar label or symbol on System. Put notification and login recovery next to their settings.
 
 ## Interaction States
 
@@ -86,7 +24,7 @@ Required states are idle, focusing, break due, breaking, no eligible activity, i
 ## Accessibility Checklist
 
 - Logical VoiceOver reading and keyboard focus order.
-- Descriptive labels for icon-only timer, gear, and shuffle controls.
+- Descriptive labels for timer, Settings, and shuffle controls.
 - Settings action buttons expose a named AX button and standard press action.
 - No essential information conveyed only by color or animation.
 - Full Keyboard Access supports the golden path.
@@ -97,7 +35,7 @@ Required states are idle, focusing, break due, breaking, no eligible activity, i
 
 ## Copy Style
 
-- Use verbs: Start, Take Break, Done, Skip, Reset.
+- Use verbs: Start Focus, Take Break, Finish Break, Skip, Reset.
 - Avoid moral judgments such as failed, lazy, or missed.
 - Avoid clinical promises and diagnosis.
 - Explain consequences precisely: quiet hours suppress reminders, not runtime transitions.

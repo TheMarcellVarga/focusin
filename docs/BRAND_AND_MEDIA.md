@@ -23,7 +23,7 @@ Avoid suggesting medical outcomes, employee monitoring, or AI personalization.
 ## Visual Direction
 
 - Use a simple figure/mind/body or focus-reset motif that remains recognizable at menu bar and 16-point sizes.
-- Prefer restrained system-adjacent color over gradients and wellness clichés.
+- Use the app icon’s coral and midnight blue for the timer. Reserve gradient shading for the planet and keep reading surfaces opaque.
 - App icon must work in macOS rounded-square presentation and preserve a distinct silhouette.
 - Menu bar symbol should be monochrome/template-compatible.
 - Marketing images should show the real app, not conceptual dashboards.
@@ -39,7 +39,7 @@ Avoid suggesting medical outcomes, employee monitoring, or AI personalization.
 ## Screenshot Plan
 
 1. Hero: popover with a clear state-aware recommendation.
-2. Focus cycle: menu bar countdown and status panel.
+2. Focus cycle: menu bar countdown and orbital timer header.
 3. Break cycle: activity instructions, progress, and remaining time.
 4. Control: reminder, quiet-hour, and recommendation settings.
 5. Privacy: local-only positioning paired with the actual System tab or concise graphic.

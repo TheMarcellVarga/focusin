@@ -8,7 +8,7 @@ Demonstrate Focusin’s complete value loop in three to five minutes using only 
 
 1. Run `./scripts/build-local.sh --open` and open Focusin from the menu bar.
 2. Choose a state and a 30-second break. Show one suggestion and shuffle once.
-3. Click **Take Break** (or **Start Break** when due). The selectors disable while the countdown runs.
+3. Click **Take Break** (or **Start Break** when due). The selectors collapse into a locked summary and the instruction grows while the countdown runs.
 4. Click **Finish Break** to show the next focus interval starting automatically.
 5. Open Settings only if asked: interval, quiet hours, activity filters, and menu bar text are functional. Launch at login is visibly disabled in local builds.
 
@@ -74,7 +74,7 @@ Summarize the date-derived persisted state machine, validated bundled catalog, o
 - Popover in a clear focus state.
 - Recommendation changing with state or duration.
 - Break-due notification and status.
-- Active break countdown and disabled selectors.
+- Active break countdown and locked selection summary.
 - Settings control surface.
 - Optional relaunch during a break to prove restoration.
 

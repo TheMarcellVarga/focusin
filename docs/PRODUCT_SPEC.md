@@ -52,7 +52,7 @@ Desk workers often notice discomfort, fatigue, scattered attention, or anxiety o
 - Support 30-second, 2-minute, 5-minute, and 10-minute durations.
 - Preserve the active activity and break deadline across relaunch.
 - Allow early completion or skipping.
-- Keep the active activity fixed until completion or skip; disable state/duration selectors during a break.
+- Keep the active activity fixed until completion or skip; show the locked state and duration as a read-only summary during a break.
 - Start the next focus interval after completion or skip.
 - Treat natural break expiry as completion for same-day novelty history, without implying a wellness outcome.
 

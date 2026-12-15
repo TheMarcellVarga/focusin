@@ -98,6 +98,7 @@ swiftc \
   "$SOURCE_DIR/LaunchAtLoginController.swift" \
   "$SOURCE_DIR/FocusinStore.swift" \
   "$SOURCE_DIR/BetaFeedbackTemplate.swift" \
+  "$SOURCE_DIR/OrbitArt.swift" \
   "$SOURCE_DIR/FocusinPopoverView.swift" \
   "$SOURCE_DIR/SettingsView.swift" \
   "$SOURCE_DIR/FocusinApp.swift" \

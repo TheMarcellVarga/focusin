@@ -31,7 +31,7 @@ Add a launch configuration with deterministic catalog, time, permission, and run
 
 - Golden path from idle through next focus interval.
 - State and duration changes.
-- Another, Done, Skip, and Reset actions.
+- Another, Finish Break, Skip, and Reset actions.
 - Settings persistence.
 - Empty and invalid-catalog states.
 - Notification-denied guidance.

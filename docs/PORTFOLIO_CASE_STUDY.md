@@ -2,6 +2,12 @@
 
 > Portfolio case study draft. The product and engineering claims below are implemented and locally verified; signed-candidate media, beta outcomes, and App Store availability remain pending.
 
+![A focus session and the resulting Window Breath break](evidence/orbit/focusin.png)
+
+*December 2026 development preview, rendered with [in-memory fixtures](ORBIT_UI_QA.md).*
+
+I wanted the app to ask for attention only when there’s a decision to make. During focus, you can choose how you feel and how long to pause. Once you start, those controls collapse to a single line. The instruction grows, the planet changes from coral to teal, and the timer stays in the same place. The moon follows elapsed time while the numbers give an exact reading, even with motion reduced.
+
 ## At A Glance
 
 | | |
@@ -11,7 +17,7 @@
 | Architecture | SwiftUI + AppKit, one `MainActor` store, local Codable persistence |
 | Privacy | No account, backend, analytics, advertising, or network entitlement |
 | Content | 21 reviewed activities in a validated bundled catalog |
-| Verification | 54 deterministic tests plus native appearance/accessibility evidence |
+| Verification | [Local build, 61 test bodies in a fallback harness and native view QA](ORBIT_UI_QA.md) |
 | Release status | Unsigned local integrity passes; signing, beta, and distribution evidence remain open |
 
 ## The 30-Second Version
@@ -32,12 +38,12 @@ The interesting engineering work is beneath the small interface. Wall-clock dead
 stateDiagram-v2
     [*] --> Ready
     Ready --> Focusing: Start Focus
-    Ready --> Breaking: Reset Now
-    Focusing --> Focusing: Reset interval
+    Ready --> Breaking: Take Break
+    Focusing --> Focusing: Reset
     Focusing --> BreakDue: Deadline reached
     Focusing --> Breaking: Take Break
-    BreakDue --> Breaking: Start recommendation
-    Breaking --> Focusing: Done / Skip / natural expiry
+    BreakDue --> Breaking: Start Break
+    Breaking --> Focusing: Finish Break / Skip / natural expiry
 
     note right of Focusing
       Persist startedAt
@@ -84,15 +90,15 @@ A versioned JSON catalog is a deliberate product boundary, not missing AI. It ke
 
 ### 5. Treat accessibility as behavior
 
-Primary actions have keyboard defaults, state never depends on color alone, large text expands native layouts, countdown duplicates are hidden from VoiceOver, progress semantics remain stable, and Settings actions expose named AX buttons. Accessibility defects are handled as workflow defects rather than presentation polish.
+Primary actions have keyboard defaults, state never depends on color alone, large text expands native layouts, the countdown exposes a single state label and spoken value, and Settings actions expose named AX buttons. Accessibility defects are handled as workflow defects rather than presentation polish.
 
 ## Evidence, Not Claims
 
 | Area | Recorded evidence |
 | --- | --- |
-| Domain behavior | 54 deterministic tests covering lifecycle, persistence, quiet hours, recommendation passes, catalog validation, permission reconciliation, and beta-template requirements |
+| Domain behavior | Earlier 54-test run covering lifecycle, persistence, quiet hours, recommendation passes, catalog validation, permission reconciliation, and beta-template requirements |
 | Catalog | 21 activities; every default-filter state/duration intersection covered; named human content review passed for 0.1.0 (1) |
-| Native UI | Six popover presentations plus Settings have recorded light/dark, normal/large text, increased-contrast, and reduced-transparency evidence; the July matrix predates the opaque-panel refinement and is not final media |
+| Native UI | [December development checks](ORBIT_UI_QA.md) cover six popover presentations and three Settings tabs in light and dark. The July accessibility matrix describes an earlier UI |
 | Accessibility | Keyboard and VoiceOver semantics recorded; later AX inspection fixed unnamed Settings actions and per-second progress chatter |
 | Privacy | App Sandbox only, no network entitlement, no tracking or collected-data declaration, local preferences/history |
 | Distribution discipline | Unsigned Release preflight and archive tooling pass locally; signed archive and installed-candidate gates remain unexecuted |
@@ -141,7 +147,7 @@ Final assets are defined in [`CASE_STUDY_CAPTURE_MANIFEST.md`](CASE_STUDY_CAPTUR
 The `/focusin` case in `personal-portfolio-v.2` now follows the index design system
 and Aperture's screen-led approach: selectable focus/break/reset captures, recent
 UI and accessibility work, interactive recovery explanations, and expandable
-engineering evidence. Current opaque-panel popover fixtures and historical July
+engineering evidence. The October opaque-panel popover fixtures and historical July
 Settings fixtures are labeled engineering evidence, not final release media.
 
 The 54-test result above remains recorded evidence. Attempts to rerun

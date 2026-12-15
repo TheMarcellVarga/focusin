@@ -2,6 +2,10 @@
 
 Focusin is a native SwiftUI macOS menu bar app that recommends short, state-aware micro-breaks and helps users return to focus with one click.
 
+![Focusin shows a two-minute suggestion during focus, then a compact countdown during the same break](docs/evidence/orbit/focusin.png)
+
+*Development preview · [Native SwiftUI views with local fixtures](docs/ORBIT_UI_QA.md)*
+
 ## Portfolio Summary
 
 Focusin is designed as a small but complete macOS product:
@@ -42,8 +46,9 @@ The app is not yet release-ready. Signed-build integration checks, beta feedback
 The interface is intentionally native macOS rather than web-like:
 
 - Menu bar extra with a compact popover.
-- Standard SwiftUI controls and grouped settings panes.
-- Native materials, system colors, and SF Symbols.
+- Five labeled expressions and a native break-length picker update a single suggestion.
+- A moon follows the timer. Starting a break collapses the choices and enlarges the instruction.
+- Grouped Settings include a live menu bar preview.
 - Clear empty, error, and active states.
 
 ## Tech Stack
@@ -58,6 +63,7 @@ The interface is intentionally native macOS rather than web-like:
 
 - `Sources/Focusin/FocusinApp.swift` - app entry point and menu bar scene.
 - `Sources/Focusin/FocusinPopoverView.swift` - menu bar popover UI.
+- `Sources/Focusin/OrbitArt.swift` - native timer artwork, app mark, and check-in faces.
 - `Sources/Focusin/SettingsView.swift` - settings UI and controls.
 - `Sources/Focusin/FocusinStore.swift` - app state, timers, persistence, and reminders.
 - `Sources/Focusin/RecommendationEngine.swift` - activity recommendation logic.

@@ -92,3 +92,9 @@ Verification: `./scripts/test-local.sh` passed (21 catalog activities); `./scrip
 Double-check follow-up: break-due error/empty states now expose Start Focus in place of shuffle, preserving timer recovery after removing the header shortcut. The behavioral contract now matches active-break selection locking and the revised action names. Regression tests cover no-activity focus recovery and immediate mindfulness filtering. Follow-up verification: 58 SwiftPM tests pass with zero failures; local test and build scripts pass; diff whitespace checks pass.
 
 Native view QA follow-through is recorded in [INTERVIEW_UI_QA.md](INTERVIEW_UI_QA.md). The original menu-bar-only build remains unchanged and was reopened after testing. This evidence partially closes the UI smoke-test gap without claiming exact menu-bar or signed-build verification.
+
+## Orbit interface · 14 December 2026
+
+The [Phase 3 and Phase 7 development check](ORBIT_UI_QA.md) supersedes the November presentation details. The popover now uses a date-derived countdown, a labeled face selector and a compact locked summary during breaks. Focus minutes round up and update on the existing ticker. Settings includes a menu bar preview. There are no changes to the catalog, persistence format, notification permissions or entitlements.
+
+Local test and build scripts passed. The 61 test bodies passed in a temporary runner. Repeat with XCTest on an Xcode host, and verify menu bar presentation and accessibility on the new interface before sign-off. The portfolio preview uses fixtures. Signed-candidate evidence is still pending.

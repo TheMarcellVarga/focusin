@@ -21,6 +21,9 @@ final class FocusinStore: ObservableObject {
                 settings = normalized
                 return
             }
+            if settings.resolvedWorkMinutes != oldValue.resolvedWorkMinutes {
+                refreshFocusCountdown()
+            }
             persistence.save(settings: settings)
             if settings.launchAtLogin != oldValue.launchAtLogin && !isSynchronizingLaunchAtLoginPreference {
                 reconcileLaunchAtLogin()
@@ -57,9 +60,11 @@ final class FocusinStore: ObservableObject {
     @Published var activityHistory: ActivityHistory
     @Published var runtimeState: FocusinRuntimeState {
         didSet {
+            refreshFocusCountdown()
             persistence.save(runtimeState: runtimeState)
         }
     }
+    @Published private(set) var remainingFocusSeconds = 0
     @Published var remainingBreakSeconds = 0
     @Published var libraryErrorMessage: String?
     @Published var selectedSettingsTab: FocusinSettingsTab = .reminder
@@ -127,10 +132,31 @@ final class FocusinStore: ObservableObject {
             return "Reset \(formatted(seconds: remainingBreakSeconds))"
         case .idle:
             return "Ready"
-        case let .focusing(startedAt):
-            let elapsed = max(0, Int(clock.now.timeIntervalSince(startedAt)))
-            let remaining = max(settings.resolvedWorkMinutes * 60 - elapsed, 0)
-            return "Focus \(remaining / 60)m"
+        case .focusing:
+            return "Focus \((remainingFocusSeconds + 59) / 60)m"
+        }
+    }
+
+    private func refreshFocusCountdown() {
+        let duration = settings.resolvedWorkMinutes * 60
+        let elapsed = focusStartedAt.map { max(0, clock.now.timeIntervalSince($0)) }
+        let remaining = elapsed.map { Int(ceil(max(0, Double(duration) - $0))) } ?? 0
+        if remainingFocusSeconds != remaining {
+            remainingFocusSeconds = remaining
+        }
+    }
+
+    var timerReadout: TimerReadout? {
+        switch runtimeState {
+        case .idle:
+            let duration = settings.resolvedWorkMinutes * 60
+            return TimerReadout(seconds: duration, duration: duration)
+        case .focusing:
+            return TimerReadout(seconds: remainingFocusSeconds, duration: settings.resolvedWorkMinutes * 60)
+        case .breakDue:
+            return nil
+        case .breaking:
+            return TimerReadout(seconds: remainingBreakSeconds, duration: selectedDuration.seconds)
         }
     }
 
@@ -176,10 +202,6 @@ final class FocusinStore: ObservableObject {
         case .breaking:
             return "Break active"
         }
-    }
-
-    var breakCountdownText: String {
-        formatted(seconds: remainingBreakSeconds)
     }
 
     var focusStartedAt: Date? {
@@ -416,9 +438,9 @@ final class FocusinStore: ObservableObject {
             }
         }
 
-        if let focusStartedAt,
-           clock.now.timeIntervalSince(focusStartedAt) >= TimeInterval(settings.resolvedWorkMinutes * 60) {
-            markBreakDue()
+        if isFocusing {
+            refreshFocusCountdown()
+            if remainingFocusSeconds == 0 { markBreakDue() }
         }
     }
 
@@ -449,11 +471,9 @@ final class FocusinStore: ObservableObject {
         switch runtimeState {
         case .idle:
             remainingBreakSeconds = 0
-        case let .focusing(startedAt):
-            let elapsed = clock.now.timeIntervalSince(startedAt)
-            if elapsed >= TimeInterval(settings.resolvedWorkMinutes * 60) {
-                markBreakDue()
-            }
+        case .focusing:
+            refreshFocusCountdown()
+            if remainingFocusSeconds == 0 { markBreakDue() }
         case .breakDue:
             remainingBreakSeconds = 0
         case let .breaking(activityID, endsAt):
@@ -500,5 +520,22 @@ final class FocusinStore: ObservableObject {
         }
 
         return "\(seconds)s"
+    }
+}
+
+struct TimerReadout {
+    let seconds: Int
+    let duration: Int
+
+    var digits: String {
+        String(format: "%02d:%02d", seconds / 60, seconds % 60)
+    }
+
+    var elapsedFraction: Double {
+        max(0, min(1, 1 - Double(seconds) / Double(duration)))
+    }
+
+    var spokenTime: String {
+        Duration.seconds(seconds).formatted(.units(allowed: [.minutes, .seconds], width: .wide))
     }
 }

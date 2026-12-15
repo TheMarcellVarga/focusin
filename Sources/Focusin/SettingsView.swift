@@ -29,14 +29,30 @@ struct SettingsView: View {
         .scenePadding()
         .frame(
             width: dynamicTypeSize.isAccessibilitySize ? 840 : 540,
-            height: dynamicTypeSize.isAccessibilitySize ? 560 : 500
+            height: dynamicTypeSize.isAccessibilitySize ? 620 : 560
         )
     }
 
     private var reminderSettings: some View {
-        SettingsForm {
-            Section("Timer") {
+        SettingsForm(title: "Focus timer", detail: "Quiet hours silence reminders. Your timer keeps running.", phase: .focus) {
+            Section {
+                Picker("Work interval", selection: $store.settings.workInterval) {
+                    ForEach(WorkInterval.allCases) { interval in
+                        Text(interval.label).tag(interval)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: 320)
+
+                if store.settings.workInterval == .custom {
+                    Stepper(value: $store.settings.customWorkMinutes, in: 1...240) {
+                        Text(Duration.seconds(store.settings.customWorkMinutes * 60).formatted(.units(allowed: [.minutes], width: .wide)))
+                    }
+                }
                 Toggle("Start focus timer on launch", isOn: $store.settings.startFocusTimerOnLaunch)
+            }
+
+            Section("Break reminders") {
                 Toggle("Enable notifications", isOn: $store.settings.notificationsEnabled)
 
                 if let guidance = store.notificationGuidance {
@@ -54,31 +70,18 @@ struct SettingsView: View {
                         }
                     }
                 }
-
-                Picker("Work interval", selection: $store.settings.workInterval) {
-                    ForEach(WorkInterval.allCases) { interval in
-                        Text(interval.label).tag(interval)
-                    }
-                }
-
-                if store.settings.workInterval == .custom {
-                    Stepper(value: $store.settings.customWorkMinutes, in: 1...240) {
-                        Text("\(store.settings.customWorkMinutes) minutes")
-                    }
-                }
-
             }
 
             Section("Quiet Hours") {
                 Toggle("Suppress reminders", isOn: $store.settings.quietHoursEnabled)
 
                 Stepper(value: $store.settings.quietStartHour, in: 0...23) {
-                    Text("Start \(store.settings.quietStartHour):00")
+                    Text(String(format: "Start %02d:00", store.settings.quietStartHour))
                 }
                 .disabled(!store.settings.quietHoursEnabled)
 
                 Stepper(value: $store.settings.quietEndHour, in: 0...23) {
-                    Text("End \(store.settings.quietEndHour):00")
+                    Text(String(format: "End %02d:00", store.settings.quietEndHour))
                 }
                 .disabled(!store.settings.quietHoursEnabled)
 
@@ -93,19 +96,32 @@ struct SettingsView: View {
     }
 
     private var recommendationSettings: some View {
-        SettingsForm {
-            Section("Recommendations") {
+        SettingsForm(title: "Break suggestions", detail: "Choose how you feel and how long to pause in the menu bar.", phase: .rest) {
+            Section {
                 Toggle("Office-safe activities only", isOn: $store.settings.officeSafeOnly)
                 Toggle("Include mindfulness", isOn: $store.settings.includeMindfulness)
+            } header: {
+                Text("Recommendations")
+            } footer: {
+                Text("Changes apply to your next suggestion. A break in progress stays the same.")
             }
-
         }
     }
 
     private var systemSettings: some View {
-        SettingsForm {
+        SettingsForm(title: "Focusin on your Mac", detail: "Your preferences and break history stay on this Mac.", phase: .ready) {
             Section("Menu Bar") {
                 Toggle("Show menu bar text", isOn: $store.settings.showMenuBarText)
+                LabeledContent("Preview") {
+                    HStack(spacing: 5) {
+                        Image(systemName: store.menuBarSystemImage)
+                        if store.settings.showMenuBarText {
+                            Text(store.focusStatusText).monospacedDigit()
+                        }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(store.settings.showMenuBarText ? store.focusStatusText : "Icon only")
+                }
             }
 
             Section("Startup") {
@@ -156,14 +172,36 @@ private func openSystemSettings(_ destination: SystemSettingsDestination) {
 }
 
 private struct SettingsForm<Content: View>: View {
+    let title: String
+    let detail: String
+    let phase: OrbitArt.Phase
     @ViewBuilder let content: Content
 
     var body: some View {
-        Form {
-            content
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(.system(.title2, design: .rounded, weight: .bold))
+                        .accessibilityAddTraits(.isHeader)
+                    Text(detail)
+                        .font(.callout)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(.white)
+                Spacer(minLength: 0)
+                OrbitArt(phase: phase, elapsed: 0.65)
+                    .frame(width: 118, height: 74)
+            }
+            .padding(.leading, 16)
+            .padding(.trailing, 8)
+            .padding(.vertical, 4)
+            .background(Color.midnight, in: RoundedRectangle(cornerRadius: 14))
+            .padding(.horizontal, 20)
+            Form { content }
+                .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
         }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
     }
 }
 

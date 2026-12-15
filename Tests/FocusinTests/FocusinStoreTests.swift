@@ -31,6 +31,53 @@ final class FocusinStoreTests: XCTestCase {
         XCTAssertGreaterThan(notifications.clearCount, clearsBeforeRestart)
     }
 
+    func testFocusReadoutRoundsUpWithoutLosingTheFinalMinute() {
+        let start = Date(timeIntervalSince1970: 4_000)
+        let clock = TestClock(now: start.addingTimeInterval(60.1))
+        let persistence = TestPersistence(settings: FocusinSettings(), runtimeState: .focusing(startedAt: start))
+        let store = makeStore(persistence: persistence, clock: clock)
+
+        XCTAssertEqual(store.timerReadout?.digits, "24:00")
+        XCTAssertEqual(store.focusStatusText, "Focus 24m")
+        clock.now = start.addingTimeInterval(1_499.75)
+        store.reconcileRuntimeState()
+        XCTAssertEqual(store.timerReadout?.digits, "00:01")
+        XCTAssertEqual(store.focusStatusText, "Focus 1m")
+        clock.now = start.addingTimeInterval(1_500)
+        store.reconcileRuntimeState()
+        XCTAssertNil(store.timerReadout)
+        XCTAssertEqual(store.focusStatusText, "Break")
+    }
+
+    func testLongIntervalAndResetUseTheCurrentWorkLength() {
+        let clock = TestClock(now: Date(timeIntervalSince1970: 4_100))
+        let settings = FocusinSettings(workInterval: .custom, customWorkMinutes: 240, startFocusTimerOnLaunch: false)
+        let store = makeStore(persistence: TestPersistence(settings: settings, runtimeState: .idle), clock: clock)
+        XCTAssertEqual(store.timerReadout?.digits, "240:00")
+        store.startFocusTimer()
+        clock.now.addTimeInterval(60)
+        store.settings.customWorkMinutes = 2
+        XCTAssertEqual(store.timerReadout?.digits, "01:00")
+        XCTAssertEqual(store.timerReadout?.elapsedFraction, 0.5)
+        store.startFocusTimer()
+        XCTAssertEqual(store.timerReadout?.elapsedFraction, 0)
+        clock.now.addTimeInterval(-10)
+        store.reconcileRuntimeState()
+        XCTAssertEqual(store.timerReadout?.digits, "02:00")
+    }
+
+    func testRestoredBreakShowsTimeFromDeadlineAndHandsOffToFocus() {
+        let clock = TestClock(now: Date(timeIntervalSince1970: 4_200))
+        let state = FocusinRuntimeState.breaking(activityID: "available", endsAt: clock.now.addingTimeInterval(30))
+        let store = makeStore(persistence: TestPersistence(settings: FocusinSettings(), runtimeState: state), clock: clock)
+        XCTAssertEqual(store.timerReadout?.digits, "00:30")
+        XCTAssertEqual(store.timerReadout?.elapsedFraction, 0.75)
+        clock.now.addTimeInterval(30)
+        store.reconcileRuntimeState()
+        XCTAssertEqual(store.timerReadout?.digits, "25:00")
+        XCTAssertEqual(store.timerReadout?.elapsedFraction, 0)
+    }
+
     func testFocusTransitionsAtExactDeadlineWithoutWaiting() {
         let now = Date(timeIntervalSince1970: 10_000)
         let clock = TestClock(now: now)
